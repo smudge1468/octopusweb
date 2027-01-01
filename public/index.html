@@ -4,33 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Octopus Group, a Roblox holding company</title>
-<meta name="claude:search" content="Website for Octopus Group, a Roblox holding company in the Polaris Studios community. A 3D train pulls into King Edward Square Station carrying each company, with pages, job applications and register-of-interest forms.">
+<meta name="claude:search" content="Website for Octopus Group, a Roblox holding company in the Polaris Studios community. An ink-themed octopus reaches out to each company, with company pages, job applications, anonymous tips and register-of-interest forms.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header><a class="logo" href="#top">Octopus Group</a><nav aria-label="Main"><a href="#companies">Companies</a><a class="wide" href="#shares">Shares</a><a class="join-link" href="#join">Join us</a></nav></header>
 <main id="home">
-<section class="station" id="top" aria-label="King Edward Square Station">
+<section class="deep" id="top" aria-label="Octopus Group and its companies">
 <span id="companies"></span>
 <div class="stage">
-<img class="poster" src="img/platform.jpg" alt="A Westbridge station platform with a train waiting">
-<canvas id="scene" role="img" aria-label="A train pulls into King Edward Square Station. Each carriage carries the name of an Octopus Group company."></canvas>
-<p class="hint">Scroll to bring the train in</p>
-<div class="plate intro"><h1>Octopus Group</h1><p>A Roblox holding company in the Polaris Studios community, operating in Westbridge and on Discord.</p>
-<div class="actions"><a class="btn solid" href="#careers">See open roles</a><a class="btn" href="https://discord.gg/SaXdsSTsmp" target="_blank" rel="noopener">Join our Discord</a></div>
-<a class="skip" href="#wayfinding">Skip the train</a></div>
-<div class="plate dock off" style="--c:#9e1c17">
-<nav class="map" aria-label="Train stops"><i class="marker" aria-hidden="true"></i><button type="button" data-stop="0" style="--c:#9e1c17">Financial Times</button><button type="button" data-stop="1" style="--c:#00647c">Employment</button><button type="button" data-stop="2" style="--c:#372b86">Consulting</button></nav>
+<svg id="octo" aria-hidden="true"></svg>
+<div class="intro"><h1>Octopus Group</h1><p>A Roblox holding company in the Polaris Studios community, operating in Westbridge and on Discord.</p>
+<div class="actions"><a class="btn solid" href="#careers">See open roles</a><a class="btn" href="https://discord.gg/SaXdsSTsmp" target="_blank" rel="noopener">Join our Discord</a></div></div>
+<div class="desk off">
+<nav class="tabs" aria-label="Our companies"><button type="button" data-stop="0">Financial Times</button><button type="button" data-stop="1">Employment</button><button type="button" data-stop="2">Consulting</button></nav>
 <div class="cards">
-<div class="stop on" style="--c:#9e1c17" data-car="0"><h2>The Financial Times</h2><p>Providing unbiased news to Westbridge.</p><div class="actions"><a class="btn solid" href="#news" aria-label="Visit The Financial Times">Visit page <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a class="btn roles-link" href="#careers"></a></div></div>
-<div class="stop" style="--c:#00647c" data-car="1"><h2>Employment Advice</h2><p>CVs, grammar coaching and advice for getting hired.</p><div class="actions"><a class="btn solid" href="#employment" aria-label="Visit Employment Advice">Visit page <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a class="btn roles-link" href="#careers"></a></div></div>
-<div class="stop" style="--c:#372b86" data-car="2"><h2>Business Consulting</h2><p>Registration, recruitment, legal documents and ongoing support.</p><div class="actions"><a class="btn solid" href="#consulting" aria-label="Visit Business Consulting">Visit page <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a class="btn roles-link" href="#careers"></a></div></div>
+<article class="stop paper on"><div class="art" aria-hidden="true"><b>Westbridge</b><i></i><i></i><i></i><i></i><i></i><i></i></div><h2>The Financial Times</h2><p>Providing unbiased news to Westbridge.</p><div class="actions"><a class="btn solid" href="#news" aria-label="Visit The Financial Times">Visit page <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a class="btn roles-link" href="#careers"></a></div></article>
+<article class="stop cv"><div class="art" aria-hidden="true"><em></em><span><i></i><i></i></span><i></i><i></i><i></i><i></i></div><h2>Employment Advice</h2><p>CVs, grammar coaching and advice for getting hired.</p><div class="actions"><a class="btn solid" href="#employment" aria-label="Visit Employment Advice">Visit page <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a class="btn roles-link" href="#careers"></a></div></article>
+<article class="stop deed"><div class="art" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 200 50" preserveAspectRatio="none"><path class="sign" d="M8 36C30 4 38 6 34 30S48 38 62 22s14-2 12 10 16 2 26-10 12 8 22 6 24-18 30-8 22 4 42-8"/></svg></div><h2>Business Consulting</h2><p>Registration, recruitment, legal documents and ongoing support.</p><div class="actions"><a class="btn solid" href="#consulting" aria-label="Visit Business Consulting">Visit page <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></a><a class="btn roles-link" href="#careers"></a></div></article>
 </div>
 </div>
 </div>
 </section>
-
-<section class="pad" id="wayfinding"><h2 class="head">Which way are you heading?</h2>
+<section class="pad" id="wayfinding"><h2 class="head">What do you need?</h2>
 <ul class="way">
 <li><a href="#careers"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg><b>Looking for a role?</b><span>Open roles</span></a></li>
 <li><a href="#employment"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg><b>Need a CV written, or help getting hired?</b><span>Employment Advice</span></a></li>
@@ -40,23 +36,24 @@
 </ul>
 <p class="about">Octopus Group is part of the Polaris Studios community. Our companies operate in Westbridge and on Discord, with shared leadership, standards and room to grow.</p></section>
 
-<section class="pad dark" aria-labelledby="dep-title"><h2 class="head" id="dep-title">Now recruiting</h2>
+<section class="pad vacancies" aria-labelledby="dep-title"><h2 class="head" id="dep-title">Now recruiting</h2>
 <div class="departures"><ul></ul></div>
 <div class="under"><a class="btn" href="#careers">All roles</a><p>Applying takes about five minutes.</p></div></section>
 
 <section class="pad town"><h2 class="head">This is Westbridge.</h2>
-<figure class="first"><img src="img/street.jpg" width="1800" height="872" loading="lazy" alt="Snowy Westbridge high street at night, with a station and lit street lamps"><figcaption>The high street after snow</figcaption></figure>
-<figure><img src="img/hall.jpg" width="1800" height="745" loading="lazy" alt="A large white Westbridge building behind iron railings in the snow"><figcaption>Behind the railings, Westbridge</figcaption></figure></section>
+<figure class="first"><img src="img/hall.jpg" width="1800" height="745" loading="lazy" alt="A large white Westbridge building behind iron railings in the snow"><figcaption>Behind the railings, Westbridge</figcaption></figure>
+<figure><img src="img/street.jpg" width="1500" height="432" loading="lazy" alt="A snowy Westbridge street at night"><figcaption>The high street after snow</figcaption></figure></section>
 
 <aside class="ticket" aria-label="Shares"><div><h2>Interested in shares?</h2><p>Put your name down. Registering is not a purchase.</p></div><a class="btn" href="#shares">Register interest</a></aside>
 
-<section class="pad wayout" id="join"><h2>Way in <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></h2><p>We're looking for staff, developers and partners across the Group.</p>
+<section class="pad wayout" id="join"><h2>Join the Group</h2><p>We're looking for staff, developers and partners across the Group.</p>
 <div class="row"><a class="btn solid" href="https://discord.gg/SaXdsSTsmp" target="_blank" rel="noopener">Join our Discord</a><a class="btn" href="#careers">Apply for a role</a></div>
 <footer>Octopus Group is a community group on Roblox, part of Polaris Studios. It is not affiliated with Roblox Corporation or with any real-world company of a similar name.</footer></section>
 </main>
 <div id="pages"></div>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script src="arms.js"></script>
 <script src="captcha.js"></script>
 <script src="app.js"></script>
 <script src="roles.js"></script>

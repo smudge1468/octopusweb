@@ -36,5 +36,5 @@ Edit public/roles.js to change roles or questions. Set open: false to close a ro
 Upload the change to GitHub and Cloudflare redeploys. Applications arrive in Discord with a reference code.
 The site does not store applications or accept and reject them; do that in Discord.
 
-## The station scene
-`public/station.js` draws the 3D platform and train. It loads Three.js from jsdelivr. Company names on the carriages are in the `CARS` list at the top of that file. If 3D is unavailable, or the visitor has reduced motion turned on, a photo and three signs are shown instead.
+## The octopus
+`public/arms.js` draws the octopus; `public/main.js` moves it between the three company sheets. With reduced motion turned on, it rests and the sheets are listed.

@@ -3,13 +3,13 @@ const ENDPOINT='/api/register'; // server function; the webhooks are secrets on 
 const DISCORD='https://discord.gg/SaXdsSTsmp';
 const CHECK='Complete the security check, then send again.';
 const PAGES=[
- {id:'news',name:'The Financial Times',colour:'#9e1c17',img:'street',alt:'Westbridge high street at night',intro:'Providing unbiased news to Westbridge.',
+ {id:'news',name:'The Financial Times',colour:'#a3143c',img:'street',alt:'Westbridge high street at night',intro:'Providing unbiased news to Westbridge.',
   heading:'Get involved',list:['Send us a story tip','Join the news team','Ask a question'],field:'How can we help?'},
- {id:'employment',name:'Employment Advice',colour:'#00647c',img:'platform',alt:'A passenger waiting on a Westbridge station platform',intro:'Help for individuals who want to get hired and do well once they are.',
+ {id:'employment',name:'Employment Advice',colour:'#00695a',intro:'Help for individuals who want to get hired and do well once they are.',
   heading:'What we do',list:['Employment advice','CV writing','Grammar coaching','Other skills'],field:'What do you need?'},
- {id:'consulting',name:'Business Consulting',colour:'#372b86',img:'hall',alt:'A large white Westbridge building in the snow',intro:'Support for owners and management, from registering a business to running it.',
+ {id:'consulting',name:'Business Consulting',colour:'#57279c',img:'hall',alt:'A large white Westbridge building in the snow',intro:'Support for owners and management, from registering a business to running it.',
   heading:'What we do',list:['Business registration','Recruitment services','Other staffing and disciplinary services','Continued support and advice for owners and management','Legal documents, such as constitutions and employment contracts','Advice on the Employment Act and other relevant legislation','Becoming an Octopus Group subsidiary, for further support and structure'],field:'What do you need?'},
- {id:'shares',name:'Shares',colour:'#6e5200',img:'train',alt:'A painted Tube train at a Westbridge platform',intro:'Interested in buying shares? Put your name down and we will contact you.',
+ {id:'shares',name:'Shares',colour:'#8a5300',intro:'Interested in buying shares? Put your name down and we will contact you.',
   heading:'Before you register',list:['This is a register of interest, not a purchase','Nothing is charged','We will contact you on Discord'],shares:true}
 ];
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
@@ -38,7 +38,7 @@ PAGES.forEach(c=>{
   catch{status.replaceChildren('That did not send. Please ',out('register through our Discord'),'.')}
   captcha.reset();send.disabled=false};
  const view=el('article',{className:'view',id:'view-'+c.id,hidden:true},
-  el('div',{className:'phero'},el('div',{className:'words'},el('a',{className:'btn',href:'#home',textContent:'Back to Octopus Group'}),el('h1',{textContent:c.name}),el('p',{textContent:c.intro}),out('Join our Discord','btn')),el('img',{src:`img/${c.img}.jpg`,alt:c.alt})),
+  el('div',{className:'phero'},el('div',{className:'words'},el('a',{className:'btn',href:'#home',textContent:'Back to Octopus Group'}),el('h1',{textContent:c.name}),el('p',{textContent:c.intro}),out('Join our Discord','btn')),c.img?el('img',{src:`img/${c.img}.jpg`,alt:c.alt}):''),
   el('div',{className:'body'},el('div',{},el('h2',{textContent:c.heading}),el('ul',{className:'services'},...c.list.map(x=>el('li',{},arrow(),x)))),form),
   el('div',{className:'others'},...PAGES.filter(o=>o!==c&&!o.shares).map(o=>el('a',{className:'btn',href:'#'+o.id,textContent:o.name}))));
  view.style.setProperty('--c',c.colour);document.getElementById('pages').append(view);
