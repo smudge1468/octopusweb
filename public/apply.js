@@ -89,10 +89,11 @@ window.renderApply = id => {
     panel.append(el('label', { htmlFor: control.id }, f.label, control), count, error);
     controls.push({ f, control, error, panel });
   }
+  const signin = OGAuth.box(), signinError = el('span', { className: 'error' });
+  panels[0].append(signin, signinError);
+  OGAuth.onchange(() => { if (OGAuth.user) signinError.textContent = ''; });
   add(panels[0], { id: 'roblox', label: 'Roblox username', check: v => /^[A-Za-z0-9_]{3,20}$/.test(v) || 'Use 3 to 20 letters, numbers or underscores, without the @.' },
     el('input', { maxLength: 20, autocomplete: 'off' }));
-  add(panels[0], { id: 'discord', label: 'Discord username', check: v => (v.length >= 2 && v.length <= 37) || 'Enter your Discord username.' },
-    el('input', { maxLength: 37, autocomplete: 'off' }));
   add(panels[0], { id: 'availability', label: 'How much time can you give?', check: v => availability.includes(v) || 'Choose one.' },
     el('select', {}, el('option', { value: '', textContent: 'Choose one' }), ...availability.map(a => el('option', { value: a, textContent: a }))));
   r.questions.forEach(f => add(panels[1], f, el('textarea', { rows: 5, maxLength: f.max })));
@@ -123,6 +124,10 @@ window.renderApply = id => {
       error.textContent = message;
       if (message) { control.setAttribute('aria-invalid', 'true'); first ||= control; }
     });
+    if (panel === panels[0]) {
+      signinError.textContent = OGAuth.user ? '' : 'Sign in with Discord to continue.';
+      if (!OGAuth.user) first ||= signin;
+    }
     first?.focus();
     return !first;
   }
@@ -135,7 +140,7 @@ window.renderApply = id => {
     status.replaceChildren();
     captcha.box.hidden = n !== 2;
     if (n === 2) captcha.show();
-    if (n === 2) review.replaceChildren(...controls.flatMap(({ f, control }) => [el('dt', { textContent: f.label }), el('dd', { textContent: control.value.trim() })]));
+    if (n === 2) review.replaceChildren(el('dt', { textContent: 'Discord' }), el('dd', { textContent: OGAuth.user?.name ?? 'Not signed in' }), ...controls.flatMap(({ f, control }) => [el('dt', { textContent: f.label }), el('dd', { textContent: control.value.trim() })]));
     if (move) { scrollTo(0, 0); panels[n].querySelector('input,select,textarea')?.focus({ preventScroll: true }); }
   }
   prev.onclick = () => show(step - 1, true);
@@ -163,6 +168,7 @@ window.renderApply = id => {
     try {
       const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'application', captcha: captcha.token(), role: r.id, fields: { ...fields, website: trap.value } }) });
       if (res.status === 429) notSent('Too many tries. Wait a minute, then send again.');
+      else if (res.status === 401) notSent('Your Discord sign-in has ended. Go back to the first step and sign in again.');
       else if (res.status === 428) { captcha.show(); notSent('Complete the security check, then send again.'); }
       else {
         if (!res.ok) throw new Error(res.status);

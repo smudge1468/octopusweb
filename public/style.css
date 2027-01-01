@@ -195,6 +195,13 @@ dl{width:100%}dt{font-weight:800;margin-top:1rem}dd{white-space:pre-wrap;overflo
 .row{display:flex;gap:.7rem;flex-wrap:wrap}
 .status textarea{display:block;margin:.8rem 0}
 .trap{position:absolute;left:-9999px}
+.signin{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;width:100%;font-weight:700}
+.signin .btn.discord{background:#4752c4;border-color:#4752c4;color:#fff}
+.signin .btn.discord:hover{background:var(--ink);border-color:var(--ink)}
+.link{border:0;background:none;font:700 1rem var(--text);color:inherit;text-decoration:underline;cursor:pointer;min-height:2.5rem}
+.toggle{display:flex;width:100%;gap:.25rem;padding:.3rem;background:var(--tile);border-radius:99px}
+.toggle button{flex:1;border:0;border-radius:99px;background:none;color:var(--ink);font:700 .95rem var(--text);min-height:2.6rem;padding:.4rem;cursor:pointer}
+.toggle button[aria-pressed=true]{background:var(--c);color:#fff}
 .captcha{margin:1rem 0;max-width:26rem}
 .captcha:empty{margin:0}
 .sent h2{margin-top:1rem}.sent p{margin-bottom:1.5rem}

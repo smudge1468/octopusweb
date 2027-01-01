@@ -1,6 +1,16 @@
 {
   // Change "name" if your Worker in Cloudflare is called something else: the two must match.
   "name": "octopus-group",
+  "workers_dev": true,
+  // The domain must be a zone in the same Cloudflare account. Cloudflare creates the DNS records.
+  "routes": [
+    { "pattern": "octopusgrp.uk", "custom_domain": true },
+    { "pattern": "www.octopusgrp.uk", "custom_domain": true },
+    { "pattern": "ft.octopusgrp.uk", "custom_domain": true },
+    { "pattern": "ea.octopusgrp.uk", "custom_domain": true },
+    { "pattern": "bc.octopusgrp.uk", "custom_domain": true },
+    { "pattern": "shares.octopusgrp.uk", "custom_domain": true }
+  ],
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },

@@ -123,13 +123,33 @@ function start() {
   scrolled();
 }
 
+/* Each company has its own address on octopusgrp.uk. Elsewhere (previews, localhost) everything stays on one. */
+const DOMAIN = 'octopusgrp.uk';
+const SUBS = { news: 'ft', employment: 'ea', consulting: 'bc', shares: 'shares' };
+const live = location.hostname === DOMAIN || location.hostname.endsWith('.' + DOMAIN);
+const here = live ? Object.keys(SUBS).find(k => location.hostname === SUBS[k] + '.' + DOMAIN) : undefined;
+/* the full address for a #link, or null if it belongs on this host */
+function elsewhere(id) {
+  if (!live) return null;
+  if (SUBS[id]) return id === here ? null : `https://${SUBS[id]}.${DOMAIN}/`;
+  return here && id ? `https://${DOMAIN}/${id === 'home' ? '' : '#' + id}` : null;
+}
+addEventListener('click', e => {
+  const a = e.target.closest?.('a[href^="#"]');
+  const url = a && !e.ctrlKey && !e.metaKey && !e.shiftKey && elsewhere(a.getAttribute('href').slice(1));
+  if (url) { e.preventDefault(); location.assign(url); }
+});
+
 function route() {
-  const id = location.hash.slice(1), apply = id.startsWith('apply-');
+  const moved = elsewhere(location.hash.slice(1));
+  if (moved) return location.replace(moved);
+  const id = location.hash.slice(1) || here || '', apply = id.startsWith('apply-');
   if (apply) renderApply(id.slice(6));
   const view = document.getElementById('view-' + (apply ? 'apply' : id));
   if (view) {
     if (!current) saved = scrollY;
     current = view;
+    document.title = (view.querySelector('h1')?.textContent || 'Careers') + ', Octopus Group';
     home.hidden = true;
     $$('.view').forEach(v => v.hidden = v !== view);
     scrollTo({ top: 0, behavior: 'instant' });
@@ -137,6 +157,7 @@ function route() {
   }
   if (!current) return;
   current = null;
+  document.title = 'Octopus Group, a Roblox holding company';
   $$('.view').forEach(v => v.hidden = true);
   home.hidden = false;
   const target = id && id !== 'home' && document.getElementById(id);

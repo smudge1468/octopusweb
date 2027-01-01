@@ -31,6 +31,27 @@ Without GitHub: in this folder run `npm install`, `npx wrangler login`, `npm run
 Discord sometimes blocks Cloudflare's shared addresses. Look at the Worker's logs: a line saying
 `Discord returned 429` or `403` means this has happened. Visitors are shown their text to copy into Discord.
 
+## Addresses
+| Address | Shows |
+|---|---|
+| octopusgrp.uk | Home, careers and applications |
+| ft.octopusgrp.uk | The Financial Times |
+| ea.octopusgrp.uk | Employment Advice |
+| bc.octopusgrp.uk | Business Consulting |
+| shares.octopusgrp.uk | Share interest |
+
+octopusgrp.uk must be added to your Cloudflare account (status Active) before you deploy, with no existing
+DNS records for these names. Deploying creates them. In the Turnstile widget, add `octopusgrp.uk` as a hostname.
+To change a prefix, edit `SUBS` in public/main.js and `routes` in wrangler.jsonc.
+
+## Discord sign-in
+Forms (except anonymous tips) need visitors to sign in with Discord.
+1. At https://discord.com/developers/applications create an application, then open **OAuth2**.
+2. Under Redirects add `https://octopusgrp.uk/api/auth/callback` and save.
+3. In the Worker add three secrets of type **Secret**: `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`
+   (both from that OAuth2 page) and `SESSION_SECRET` (any random text of 40 or more characters).
+   Changing `SESSION_SECRET` signs everyone out.
+
 ## Roles and applications
 Edit public/roles.js to change roles or questions. Set open: false to close a role.
 Upload the change to GitHub and Cloudflare redeploys. Applications arrive in Discord with a reference code.

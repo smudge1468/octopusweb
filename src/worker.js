@@ -1,6 +1,7 @@
 // Receives sign-ups and applications and forwards them to Discord.
 // Runs on Cloudflare Workers. Webhook URLs live only in the Worker's secrets.
 import '../public/roles.js';
+import { auth, session } from './auth.js';
 
 const { roles, companies, availability } = globalThis.OG;
 const FORMS = {
@@ -62,17 +63,15 @@ async function send(url, message) {
   return false;
 }
 
-function application(body, f) {
+function application(body, f, who) {
   const role = roles.find((r) => r.id === body.role);
   if (!role) return { error: reply(400, 'Unknown role') };
   if (!role.open) return { error: reply(403, 'Applications for this role are closed') };
   const roblox = text(f.roblox);
-  const discord = text(f.discord);
   if (!/^[A-Za-z0-9_]{3,20}$/.test(roblox)) return { error: reply(400, 'Invalid Roblox username') };
-  if (discord.length < 2 || discord.length > 37) return { error: reply(400, 'Invalid Discord username') };
   if (!availability.includes(f.availability)) return { error: reply(400, 'Invalid availability') };
 
-  const fields = [...toFields('Roblox username', roblox), ...toFields('Discord username', discord), ...toFields('Availability', f.availability)];
+  const fields = [...toFields('Roblox username', roblox), ...toFields('Discord', who), ...toFields('Availability', f.availability)];
   for (const q of role.questions) {
     const answer = text(f[q.id]);
     if (answer.length < q.min || answer.length > q.max) return { error: reply(400, `Invalid answer: ${q.id}`) };
@@ -95,11 +94,17 @@ function tip(f) {
   return { env: 'WEBHOOK_FT', title: 'Anonymous tip', fields: [...(subject ? toFields('About', subject) : []), ...toFields('Tip', story)] };
 }
 
-function interest(type, f) {
+// A tip the sender has chosen to put their Discord name to.
+function namedTip(f, who) {
+  const result = tip(f);
+  if (result.error) return result;
+  return { ...result, title: 'Tip from a named source', fields: [...toFields('Discord', who), ...result.fields] };
+}
+
+function interest(type, f, who) {
   const roblox = text(f.roblox).slice(0, 60);
-  const discord = text(f.discord).slice(0, 60);
-  if (!roblox || !discord) return { error: reply(400, 'Usernames are required') };
-  const fields = [...toFields('Roblox username', roblox), ...toFields('Discord username', discord)];
+  if (!roblox) return { error: reply(400, 'Roblox username is required') };
+  const fields = [...toFields('Roblox username', roblox), ...toFields('Discord', who)];
   if (type === 'shares') {
     const amount = Number(f.amount);
     if (!Number.isInteger(amount) || amount < 1 || amount > 100000) return { error: reply(400, 'Invalid amount') };
@@ -141,12 +146,23 @@ async function register(req, env) {
   }
   const type = body?.type;
   const isApplication = type === 'application';
-  if (!isApplication && type !== 'tip' && !Object.hasOwn(FORMS, type)) return reply(400, 'Unknown form');
+  if (!isApplication && type !== 'tip' && type !== 'namedtip' && !Object.hasOwn(FORMS, type)) return reply(400, 'Unknown form');
   const f = body.fields ?? {};
   // Hidden field that only bots fill in: accept quietly and send nothing.
   if (f.website) return reply(200, 'OK', { reference: 'OG-RECEIVED' });
 
-  const result = isApplication ? application(body, f) : type === 'tip' ? tip(f) : interest(type, f);
+  // Everything except the anonymous tip needs a Discord sign-in. Anonymous tips never look at the cookie.
+  let who = '';
+  if (type !== 'tip') {
+    const user = await session(req, env);
+    if (!user) return reply(401, 'Sign in with Discord first');
+    who = `${user.name} (ID ${user.id})`;
+  }
+
+  const result = isApplication ? application(body, f, who)
+    : type === 'tip' ? tip(f)
+    : type === 'namedtip' ? namedTip(f, who)
+    : interest(type, f, who);
   if (result.error) return result.error;
 
   const url = env[result.env];
@@ -179,6 +195,7 @@ export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
     if (pathname === '/api/register') return register(req, env);
+    if (pathname.startsWith('/api/auth/')) return auth(req, env);
     // The site key is public; the matching secret never leaves the server.
     if (pathname === '/api/config') return Response.json({ sitekey: env.TURNSTILE_SITEKEY ?? '' });
     return env.ASSETS.fetch(req);
