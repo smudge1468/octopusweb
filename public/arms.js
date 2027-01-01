@@ -35,7 +35,7 @@ window.OGOctopus=(svg)=>{
    if(i===state.arm&&reach>0){
     const [tx,ty]=target,c=state.below
      ?[[rx,ry],[rx+r*2.4,ry+r*.8],[tx-r*1.6,ty-r*2.4],[tx,ty]]
-     :[[rx,ry],[rx+r*2.2,ry+r*1.4],[tx+r*1.4,ty+r*1.6],[tx,ty]];
+     :[[rx,ry],[rx+r*2,ry+r*1.6],[tx-r*1.3,ty+r*1.5],[tx,ty]];
     pts=pts.map((p,n)=>{const q=bez(c,n/N),s=n/N,w=Math.sin(time*2+s*7)*r*.08*Math.sin(s*Math.PI);return[lerp(p[0],q[0]+w,reach),lerp(p[1],q[1],reach)]});
    }
    const L=[],R=[];let dot=0;

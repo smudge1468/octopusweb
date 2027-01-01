@@ -22,7 +22,7 @@ async function open(secret, value, kind) {
 const read = (req, name) => (req.headers.get('cookie') ?? '').split(/;\s*/).find((c) => c.startsWith(name + '='))?.slice(name.length + 1) ?? '';
 const cookie = (url, name, value, seconds) =>
   `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${seconds}` + (live(url.hostname) ? `; Domain=${DOMAIN}` : '');
-const ready = (env) => Boolean(env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET && env.SESSION_SECRET);
+const missing = (env) => ['DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'SESSION_SECRET'].filter((name) => !env[name]);
 
 export async function session(req, env) {
   return env.SESSION_SECRET ? open(env.SESSION_SECRET, read(req, 'og_session'), 'session') : null;
@@ -57,7 +57,8 @@ export async function auth(req, env) {
     if (origin && origin !== url.origin) return new Response(null, { status: 403 });
     return json({ user: null }, { 'Set-Cookie': cookie(url, 'og_session', '', 0) });
   }
-  if (!ready(env)) return new Response('Discord sign-in is not set up yet.', { status: 503 });
+  const unset = missing(env); // names only, never values
+  if (unset.length) return new Response(`Discord sign-in is not set up yet. Missing: ${unset.join(', ')}`, { status: 503 });
 
   if (path === 'login') {
     const state = crypto.randomUUID();

@@ -35,21 +35,24 @@ function measure() {
   const w = svg.clientWidth, h = svg.clientHeight, wide = w > 860;
   if (!w) return;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  const heroR = wide ? Math.min(w * .066, h * .13) : Math.min(w * .13, h * .08);
+  const heroR = wide ? Math.min(w * .06, h * .13) : Math.min(w * .13, h * .08);
   // beside the words on wide screens, above them on phones
   o.below = !wide;
-  box = { hero: wide ? [w * .75, h * .42, heroR] : [w * .5, h * .29, heroR], work: wide ? [w * .17, h * .45, Math.min(w * .07, h * .12)] : [w * .36, 0, Math.min(w * .13, h * .075)], w, h };
+  // its body and resting arms must fit to the left of the sheets
+  const room = cards.getBoundingClientRect().left - svg.getBoundingClientRect().left;
+  const workR = Math.min(w * .065, h * .12, room / 9.2);
+  box = { hero: wide ? [w * .77, h * .42, heroR] : [w * .5, h * .29, heroR], work: wide ? [room - workR * 4.7, h * .45, workR] : [w * .36, 0, Math.min(w * .13, h * .075)], w, h };
 }
 function frame(time) {
   if (current || !box.w) return;
   const k = still ? 0 : pose.move, a = box.hero, b = [...box.work];
   // on phones the octopus sits right on top of the sheet
-  if (o.below && k) b[1] = Math.max(60 + b[2] * 1.6, cards.getBoundingClientRect().top - svg.getBoundingClientRect().top - b[2] * 2.3);
+  if (o.below && k) b[1] = Math.max(60 + b[2] * 1.6, cards.getBoundingClientRect().top - svg.getBoundingClientRect().top - b[2] * 2.75);
   o.x = a[0] + (b[0] - a[0]) * k; o.y = a[1] + (b[1] - a[1]) * k; o.r = a[2] + (b[2] - a[2]) * k;
   const sheet = stops[Math.max(at, 0)];
   if (!still) {
     const s = sheet.getBoundingClientRect(), v = svg.getBoundingClientRect();
-    o.target = o.below ? [s.right - v.left - 40, s.top - v.top + 16] : [s.left - v.left + 14, s.top - v.top + Math.min(90, s.height * .3)];
+    o.target = o.below ? [s.right - v.left - 40, s.top - v.top + 16] : [s.left - v.left + 3, s.top - v.top + Math.min(90, s.height * .3)];
   }
   octo.draw(time);
 }
@@ -128,22 +131,34 @@ const DOMAIN = 'octopusgrp.uk';
 const SUBS = { news: 'ft', employment: 'ea', consulting: 'bc', shares: 'shares' };
 const live = location.hostname === DOMAIN || location.hostname.endsWith('.' + DOMAIN);
 const here = live ? Object.keys(SUBS).find(k => location.hostname === SUBS[k] + '.' + DOMAIN) : undefined;
+/* Tidy addresses (/top, /careers) on our own hosts; previews keep #links. */
+const clean = live || location.hostname === 'localhost' || location.hostname.endsWith('.workers.dev');
+const wanted = () => clean ? location.pathname.slice(1) : location.hash.slice(1);
 /* the full address for a #link, or null if it belongs on this host */
 function elsewhere(id) {
   if (!live) return null;
   if (SUBS[id]) return id === here ? null : `https://${SUBS[id]}.${DOMAIN}/`;
-  return here && id ? `https://${DOMAIN}/${id === 'home' ? '' : '#' + id}` : null;
+  return here && id ? `https://${DOMAIN}/${id === 'home' ? '' : id}` : null;
 }
 addEventListener('click', e => {
   const a = e.target.closest?.('a[href^="#"]');
-  const url = a && !e.ctrlKey && !e.metaKey && !e.shiftKey && elsewhere(a.getAttribute('href').slice(1));
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+  const id = a.getAttribute('href').slice(1), url = elsewhere(id);
   if (url) { e.preventDefault(); location.assign(url); }
+  else if (clean) {
+    e.preventDefault();
+    const path = id === 'home' || id === here ? '/' : '/' + id;
+    if (location.pathname !== path) history.pushState(null, '', path);
+    route();
+  }
 });
 
 function route() {
-  const moved = elsewhere(location.hash.slice(1));
+  // old #links, shared before the addresses changed
+  if (clean && location.hash) history.replaceState(null, '', '/' + location.hash.slice(1) + location.search);
+  const moved = elsewhere(wanted());
   if (moved) return location.replace(moved);
-  const id = location.hash.slice(1) || here || '', apply = id.startsWith('apply-');
+  const id = wanted() || here || '', apply = id.startsWith('apply-');
   if (apply) renderApply(id.slice(6));
   const view = document.getElementById('view-' + (apply ? 'apply' : id));
   if (view) {
@@ -155,7 +170,11 @@ function route() {
     scrollTo({ top: 0, behavior: 'instant' });
     return;
   }
-  if (!current) return;
+  if (!current) {
+    const spot = id && document.getElementById(id);
+    if (spot) spot.scrollIntoView({ behavior: 'instant' });
+    return;
+  }
   current = null;
   document.title = 'Octopus Group, a Roblox holding company';
   $$('.view').forEach(v => v.hidden = true);
@@ -165,5 +184,6 @@ function route() {
   requestAnimationFrame(() => dispatchEvent(new Event('scroll')));
 }
 addEventListener('hashchange', route);
+addEventListener('popstate', route);
 route();
 start();
