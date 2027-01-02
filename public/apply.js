@@ -94,6 +94,8 @@ window.renderApply = id => {
   OGAuth.onchange(() => { if (OGAuth.user) signinError.textContent = ''; });
   add(panels[0], { id: 'roblox', label: 'Roblox username', check: v => /^[A-Za-z0-9_]{3,20}$/.test(v) || 'Use 3 to 20 letters, numbers or underscores, without the @.' },
     el('input', { maxLength: 20, autocomplete: 'off' }));
+  const robloxInput = controls[0].control;
+  OGRoblox(robloxInput, robloxInput.closest('label'));
   add(panels[0], { id: 'availability', label: 'How much time can you give?', check: v => availability.includes(v) || 'Choose one.' },
     el('select', {}, el('option', { value: '', textContent: 'Choose one' }), ...availability.map(a => el('option', { value: a, textContent: a }))));
   r.questions.forEach(f => add(panels[1], f, el('textarea', { rows: 5, maxLength: f.max })));
@@ -169,6 +171,7 @@ window.renderApply = id => {
       const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'application', captcha: captcha.token(), role: r.id, fields: { ...fields, website: trap.value } }) });
       if (res.status === 429) notSent('Too many tries. Wait a minute, then send again.');
       else if (res.status === 401) notSent('Your Discord sign-in has ended. Go back to the first step and sign in again.');
+      else if (res.status === 422) notSent('No Roblox account has that username. Go back to the first step and check it.');
       else if (res.status === 428) { captcha.show(); notSent('Complete the security check, then send again.'); }
       else {
         if (!res.ok) throw new Error(res.status);

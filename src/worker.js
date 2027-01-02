@@ -2,6 +2,7 @@
 // Runs on Cloudflare Workers. Webhook URLs live only in the Worker's secrets.
 import '../public/roles.js';
 import { auth, session } from './auth.js';
+import { USERNAME, findUser, lookup } from './roblox.js';
 
 const { roles, companies, availability } = globalThis.OG;
 const FORMS = {
@@ -180,6 +181,20 @@ async function register(req, env) {
     console.error(`Captcha check failed: ${error.name}`);
     return reply(502, 'Could not check the captcha');
   }
+  // Add the Roblox ID, so staff know exactly which account it is.
+  if (type !== 'tip' && type !== 'namedtip') {
+    const name = text(f.roblox);
+    let account;
+    try {
+      account = USERNAME.test(name) ? await findUser(name) : null;
+    } catch (error) {
+      console.error(error.message); // Roblox being down must not stop sign-ups
+    }
+    if (account === null) return reply(422, 'No Roblox account has that username');
+    result.fields.splice(1, 0, ...toFields('Roblox account', account
+      ? `${account.name}, ID ${account.id}`
+      : 'Not checked (Roblox did not answer)'));
+  }
   try {
     for (const message of toMessages(result.title, result.fields)) {
       if (!(await send(url, message))) return reply(502, 'Could not deliver');
@@ -195,6 +210,7 @@ export default {
   async fetch(req, env) {
     const { pathname } = new URL(req.url);
     if (pathname === '/api/register') return register(req, env);
+    if (pathname === '/api/roblox') return lookup(req, env);
     if (pathname.startsWith('/api/auth/')) return auth(req, env);
     // The site key is public; the matching secret never leaves the server.
     if (pathname === '/api/config') return Response.json({ sitekey: env.TURNSTILE_SITEKEY ?? '' });

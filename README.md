@@ -52,6 +52,11 @@ Forms (except anonymous tips) need visitors to sign in with Discord.
    (both from that OAuth2 page) and `SESSION_SECRET` (any random text of 40 or more characters).
    Changing `SESSION_SECRET` signs everyone out.
 
+## Roblox lookup
+Typing a Roblox username shows the account's avatar, names and ID (`src/roblox.js`, no key needed).
+Submissions include the ID, and a username that does not exist is refused. If Roblox does not answer,
+the form still sends and says the account was not checked.
+
 ## Roles and applications
 Edit public/roles.js to change roles or questions. Set open: false to close a role.
 Upload the change to GitHub and Cloudflare redeploys. Applications arrive in Discord with a reference code.

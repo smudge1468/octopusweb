@@ -27,6 +27,6 @@
  fetch('/api/auth/me').then(r=>r.json()).then(d=>set(d.user)).catch(()=>{});
  addEventListener('DOMContentLoaded',()=>{
   try{const typed=JSON.parse(sessionStorage.getItem('og-typed'))||{};sessionStorage.removeItem('og-typed');
-   for(const id in typed){const e=document.getElementById(id);if(e&&!e.value||e?.tagName==='SELECT')e.value=typed[id]}}catch{}
+   for(const id in typed){const e=document.getElementById(id);if(e&&!e.value||e?.tagName==='SELECT'){e.value=typed[id];e.dispatchEvent(new Event('input',{bubbles:true}))}}}catch{}
  });
 })();

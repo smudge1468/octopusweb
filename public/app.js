@@ -21,7 +21,7 @@ PAGES.forEach(c=>{
  const form=el('form',{},el('h2',{textContent:'Register your interest'}));
  const inp=(k,l,x={})=>form.append(field(c.id+'-'+k,l,el('input',{name:k,maxLength:60,required:true,...x})));
  const signin=OGAuth.box();form.append(signin);
- inp('roblox','Roblox username');
+ inp('roblox','Roblox username');OGRoblox(form.querySelector('[name=roblox]'),form.querySelector('[name=roblox]').closest('label'));
  if(c.shares)inp('amount','How many shares are you interested in?',{type:'number',min:1,max:100000,step:1});
  else form.append(field(c.id+'-service',c.field,el('select',{name:'service'},...c.list.map(x=>el('option',{textContent:x})))));
  form.append(field(c.id+'-notes','Anything else? (optional)',el('textarea',{name:'notes',rows:4,maxLength:800})));
@@ -37,6 +37,7 @@ PAGES.forEach(c=>{
   try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:c.id,captcha:captcha.token(),fields:Object.fromEntries(new FormData(form))})});
    if(r.status===429){status.textContent='Too many tries. Wait a minute, then send again.'}
    else if(r.status===401)status.textContent=SIGNIN;
+   else if(r.status===422)status.textContent='No Roblox account has that username. Check the spelling.';
    else if(r.status===428){captcha.show();status.textContent=CHECK}
    else{if(!r.ok)throw 0;form.reset();status.textContent='Interest registered. We will contact you on Discord.'}}
   catch{status.replaceChildren('That did not send. Please ',out('register through our Discord'),'.')}
